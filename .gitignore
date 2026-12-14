@@ -24,3 +24,11 @@ github-social-preview.png
 520954065f0b2315dac95d7df151307a.jpg
 assets-src/
 scripts/process_lumi_rig.mjs
+
+# Local character work: private, never commit
+/input/
+/out/
+/public/characters/my-character/
+/src/characters/my-character/
+/.venv/
+__pycache__/

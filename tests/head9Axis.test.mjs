@@ -816,7 +816,7 @@ test('augmentRigManifest preserves head9Axis capabilities and tags user head acc
   assert.equal(isUserAccessoryPartId('headdress_main'), false);
 });
 
-test('all bundled character rigs parse cleanly with head9Axis fallback preserved', () => {
+test('all bundled character rigs parse cleanly with head9Axis fallback preserved', { skip: 'bundled characters are removed in this fork' }, () => {
   const charsDir = new URL('../public/characters/', import.meta.url);
   const langcore = JSON.parse(readFileSync(new URL('../public/model/rig.json', import.meta.url), 'utf8'));
   assert.equal(typeof parseRigManifest(langcore, 'langcore').capabilities.head9Axis, 'boolean');

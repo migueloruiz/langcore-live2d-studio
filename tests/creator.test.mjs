@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { collectionCreators, parseCreator } from '../src/characters/creator.ts';
 
-test('every bundled pack provides a creator and an HTTPS attribution link', () => {
+test('every bundled pack provides a creator and an HTTPS attribution link', { skip: 'bundled characters are removed in this fork' }, () => {
   const dir = new URL('../src/characters/', import.meta.url);
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
