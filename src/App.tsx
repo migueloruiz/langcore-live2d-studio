@@ -2055,7 +2055,7 @@ export function App() {
         working.ParamAngleZ = cx * -7.5;
         working.ParamBodyAngleX = cx * 9.5;
         working.ParamBodyAngleY = cy * 4.5;
-        working.ParamBodyAngleZ = cx * -5.5;
+        working.ParamBodyAngleZ = cx * -10;
         working.ParamEyeBallX = cx * 0.88;
         working.ParamEyeBallY = cy * 0.75;
         working.ParamArmL = -cx * 0.14 + cy * 0.08;
