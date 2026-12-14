@@ -54,6 +54,12 @@ export interface CharacterRenderConfig {
    * distance to it, so A, I, E, O and U all show the same line.
    */
   mouthLine?: boolean;
+  /**
+   * Opt-in talking travel, in source px at a fully open mouth. `jaw` replaces the default
+   * 5.8 px jaw drop of the face. Parts named `face_jaw*` (a beard) follow the face's jaw warp,
+   * and parts named `face_upperlip*` (a mustache) lift by `upperLip`.
+   */
+  talk?: { jaw: number; upperLip: number };
 }
 
 export interface CharacterAvatarConfig {

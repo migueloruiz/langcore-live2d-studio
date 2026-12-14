@@ -298,6 +298,12 @@ function outlineDistances(alpha: AlphaMap, bounds: PartRect, verts: Float32Array
   return out;
 }
 
+/** render.talk: face_jaw* parts (a beard) follow the jaw, face_upperlip* parts (a mustache) lift. */
+function talkFollowOf(id: string, enabled: boolean): 0 | 1 | 2 {
+  if (!enabled) return 0;
+  return id.startsWith('face_jaw') ? 1 : id.startsWith('face_upperlip') ? 2 : 0;
+}
+
 /** Fills lineDist for the mouth layers whose outline keeps its width (render.mouthLine). */
 function measureMouthLines(parts: readonly LoadedPart[], partMap: ReadonlyMap<string, LoadedPart>): void {
   // The open mouth's layers share the cavity's outline; the rounded mouth has its own.
@@ -740,6 +746,8 @@ interface LoadedPart {
   isExactId: boolean;
   isBowHead: boolean;
   isNeckSubPart: boolean;
+  /** render.talk: 0 = rigid, 1 = follows the jaw (below the mouth), 2 = lifts (above the mouth). */
+  talkFollow: 0 | 1 | 2;
   isIrisGlow: boolean;
   isTailGlow: boolean;
   isSkirtPanel: boolean;
@@ -1958,6 +1966,7 @@ export class Live2DWebGLRenderer {
           isExactId: classified.isExactId,
           isBowHead: meta.id.startsWith('bow_head_'),
           isNeckSubPart: meta.id.includes('neck'),
+          talkFollow: talkFollowOf(meta.id, renderConfig.talk !== undefined),
           isIrisGlow: meta.id.includes('iris_glow'),
           isTailGlow: meta.id.includes('whale_tail_glow'),
           isSkirtPanel: meta.id.startsWith('skirt_panel_'),
@@ -2894,7 +2903,7 @@ export class Live2DWebGLRenderer {
     this.faceWarpDy.fill(0);
     const puffX = this.fCheekPuff * 12.0;
     const jawDrop =
-      this.fMouthOpen * 5.8 + this.fMouthLowerDown * 2.4 - this.fMouthShrug * 2.2;
+      this.fMouthOpen * (this.renderConfig.talk?.jaw ?? 5.8) + this.fMouthLowerDown * 2.4 - this.fMouthShrug * 2.2;
     const midFaceLift =
       this.fNoseSneer > 0 || this.fMouthUpperUp > 0
         ? -(this.fNoseSneer * 2.0 + this.fMouthUpperUp * 1.1)
@@ -3601,6 +3610,16 @@ export class Live2DWebGLRenderer {
           break;
         }
         case PartRole.FACE_EXTRA: {
+          if (part.talkFollow === 1) {
+            const fb = this.partMap.get('face_base')?.meta.bounds;
+            if (fb) {
+              evalCubicWarpDeltaInto((bx0 - fb.x) / fb.w, (by0 - fb.y) / fb.h, this.faceWarpDx, this.faceWarpDy, this.warpOut);
+              x += this.warpOut[0];
+              y += this.warpOut[1];
+            }
+          } else if (part.talkFollow === 2) {
+            y -= this.fMouthOpen * (this.renderConfig.talk?.upperLip ?? 0);
+          }
           this.applyHeadTransformInPlace(x, y, 0.45, 0.38, 0.05);
           x = this.tmpX;
           y = this.tmpY;
